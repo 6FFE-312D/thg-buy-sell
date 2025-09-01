@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THG Swap - Space Theme</title>
+  <style>
+    /* ---------- ธีมอวกาศ ---------- */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(ellipse at bottom, #0b0c2b 0%, #1a1a40 100%);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin: 20px;
+      text-align: center;
+    }
+
+    button {
+      background: linear-gradient(45deg,#ff6b6b,#f06595);
+      border: none;
+      padding: 10px 20px;
+      color: white;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    input {
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+      width: 120px;
+      margin-right: 10px;
+    }
+
+    .container {
+      margin-top: 30px;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.1);
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 50px;
+      font-size: 12px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>THG Swap - Space Theme 🌌</h1>
+
+  <div class="container">
+    <button id="connectWallet">Connect Wallet</button>
+    <p id="walletAddress"></p>
+
+    <div style="margin-top:20px;">
+      <input type="number" id="buyAmount" placeholder="จำนวน THG">
+      <button id="buyBtn">Buy THG</button>
+    </div>
+
+    <div style="margin-top:20px;">
+      <input type="number" id="sellAmount" placeholder="จำนวน THG">
+      <button id="sellBtn">Sell THG</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    เว็บไซต์นี้สร้างโดยเด็กอายุ 20 คนคนเดียวและ AI
+  </div>
+
+  <!-- โหลด ethers แบบ classic UMD -->
+  <script src="https://cdn.ethers.io/lib/ethers-5.6.umd.min.js"></script>
+
+  <script>
+    let signer;
+    let contract;
+
+    // ใส่ contract address และ ABI ของคุณตรงนี้
+    const contractAddress = "YOUR_CONTRACT_ADDRESS";
+    const abi = YOUR_CONTRACT_ABI; // เอา ABI จาก Smart Contract
+
+    const walletAddressEl = document.getElementById("walletAddress");
+    const connectWalletBtn = document.getElementById("connectWallet");
+
+    connectWalletBtn.onclick = async function() {
+      if (window.ethereum) {
+        try {
+          await window.ethereum.request({ method: "eth_requestAccounts" });
+          const provider = new ethers.providers.Web3Provider(window.ethereum);
+          signer = provider.getSigner();
+          const address = await signer.getAddress();
+          walletAddressEl.innerText = "Wallet: " + address;
+
+          // เชื่อม contract
+          contract = new ethers.Contract(contractAddress, abi, signer);
+
+        } catch (err) {
+          console.error(err);
+          alert("เกิดข้อผิดพลาด: " + err.message);
+        }
+      } else {
+        alert("MetaMask not found. กรุณาติดตั้ง MetaMask ก่อน");
+      }
+    };
+
+    // Buy THG
+    document.getElementById("buyBtn").onclick = async function() {
+      if (!contract || !signer) {
+        alert("เชื่อม Wallet ก่อน");
+        return;
+      }
+      const amount = document.getElementById("buyAmount").value;
+      if (amount <= 0) {
+        alert("กรอกจำนวน THG ที่ต้องการซื้อ");
+        return;
+      }
+      try {
+        const tx = await contract.buy(0, ethers.utils.parseUnits(amount, 6)); // สมมติ stableIndex=0
+        await tx.wait();
+        alert("ซื้อ THG เสร็จสิ้น");
+      } catch (err) {
+        console.error(err);
+        alert("เกิดข้อผิดพลาด: " + err.message);
+      }
+    };
+
+    // Sell THG
+    document.getElementById("sellBtn").onclick = async function() {
+      if (!contract || !signer) {
+        alert("เชื่อม Wallet ก่อน");
+        return;
+      }
+      const amount = document.getElementById("sellAmount").value;
+      if (amount <= 0) {
+        alert("กรอกจำนวน THG ที่ต้องการขาย");
+        return;
+      }
+      try {
+        const tx = await contract.sell(0, ethers.utils.parseUnits(amount, 6)); // สมมติ stableIndex=0
+        await tx.wait();
+        alert("ขาย THG เสร็จสิ้น");
+      } catch (err) {
+        console.error(err);
+        alert("เกิดข้อผิดพลาด: " + err.message);
+      }
+    };
+  </script>
+
+</body>
+</html>
